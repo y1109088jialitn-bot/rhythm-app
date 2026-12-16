@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>彈性節奏生活助手</title>
+  <style>
+    :root {
+      --bg: #f4f6f4;
+      --surface: #ffffff;
+      --surface-subtle: #f8faf8;
+      --ink: #1e2421;
+      --ink-muted: #646d68;
+      --ink-soft: #8a948e;
+      --line: #e2e7e4;
+      --primary: #2f6f58;
+      --primary-bg: #e7f2ed;
+      --warm-bg: #fcf6e8;
+      --warm-line: #efe0bc;
+      --warm-ink: #5d471c;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 頂部標題列 */
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-meta {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .help-trigger {
+      flex-shrink: 0;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .help-trigger:hover {
+      background: var(--surface-subtle);
+    }
+
+    /* 卡片容器 */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .panel-caption {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    /* 狀態選擇區 */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mode-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 14px 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mode-btn .mode-icon {
+      font-size: 1.25rem;
+      line-height: 1.2;
+    }
+
+    .mode-btn .mode-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .mode-btn.active {
+      background: var(--primary-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .gentle-note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--warm-bg);
+      border: 1px solid var(--warm-line);
+      color: var(--warm-ink);
+      font-size: 0.9rem;
+    }
+
+    /* 今日焦點區 */
+    .focus-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .focus-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--primary-bg);
+      border: 1px solid #cce3d9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.96rem;
+    }
+
+    .focus-status {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    /* 任務清單區 */
+    .task-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item.is-done {
+      background: var(--surface-subtle);
+    }
+
+    .task-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .task-checkbox {
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 0.98rem;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .task-title.done {
+      text-decoration: line-through;
+      color: var(--ink-soft);
+    }
+
+    .task-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      border: 1px solid var(--line);
+    }
+
+    .task-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid #f0f3f1;
+    }
+
+    /* 今天先放過區塊 */
+    .paused-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px dashed var(--line);
+    }
+
+    .paused-heading {
+      margin: 0 0 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .paused-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    /* 新增表單 */
+    .composer {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .composer-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.95;
+    }
+
+    .btn-chip {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-chip.selected {
+      background: var(--primary-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .empty-state {
+      margin: 0;
+      padding: 10px 2px;
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+    }
+
+    /* 底部備份區 */
+    .utility-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* 首次開啟教學 Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 26, 23, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .guide-step {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+    }
+
+    .guide-step-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .guide-step-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-link-subtle {
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+      padding: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 頂部標題 -->
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title">彈性節奏生活助手</h1>
+        <p id="todayMeta" class="brand-meta"></p>
+      </div>
+      <button type="button" class="help-trigger" onclick="openOnboarding()">使用說明</button>
+    </header>
+
+    <!-- 1. 狀態與陪伴 -->
+    <section class="panel" aria-label="今天的狀態">
+      <div class="panel-head">
+        <h2 class="panel-title">今天的狀態</h2>
+        <button type="button" class="btn-chip" onclick="resetTodayStatus()">重設今日勾選</button>
+      </div>
+      <div class="mode-grid">
+        <button type="button" class="mode-btn" data-energy="high" onclick="setEnergy('high')">
+          <span class="mode-icon">⚡</span>
+          <span class="mode-label">電力滿格</span>
+        </button>
+        <button type="button" class="mode-btn" data-energy="normal" onclick="setEnergy('normal')">
+          <span class="mode-icon">🌤</span>
+          <span class="mode-label">普普通通</span>
+        </button>
+        <button type="button" class="mode-btn" data-energy="low" onclick="setEnergy('low')">
+          <span class="mode-icon">🪫</span>
+          <span class="mode-label">今天很累</span>
+        </button>
+      </div>
+      <div id="gentleNote" class="gentle-note"></div>
+    </section>
+
+    <!-- 2. 今天焦點 -->
+    <section class="panel" aria-label="今天焦點">
+      <div class="panel-head">
+        <h2 class="panel-title">今天焦點</h2>
+        <span class="panel-caption">最多 2 項</span>
+      </div>
+      <div id="focusList" class="focus-stack"></div>
+    </section>
+
+    <!-- 3. 彈性任務與新增 -->
+    <section class="panel" aria-label="彈性任務清單">
+      <div class="panel-head">
+        <h2 class="panel-title">彈性任務清單</h2>
+        <span id="taskCountCaption" class="panel-caption"></span>
+      </div>
+
+      <div id="activeTaskList" class="task-stack"></div>
+
+      <div id="skippedSection" class="paused-box" style="display: none;">
+        <p class="paused-heading">今天先放過（不列入未完成）</p>
+        <div id="skippedTaskList"></div>
+      </div>
+
+      <div class="composer">
+        <div class="composer-label">新增彈性任務</div>
+        <input id="normalInput" class="field-input" type="text" placeholder="正常版內容（狀態不錯時想做的事）" />
+        <input id="lightInput" class="field-input" type="text" placeholder="減負版內容（很累時只要做一點點的事）" />
+        <button type="button" class="btn-primary" onclick="addTask()">加入任務</button>
+      </div>
+    </section>
+
+    <!-- 4. 本機備份 -->
+    <section class="panel" aria-label="資料備份與還原">
+      <div class="panel-head" style="margin-bottom: 4px;">
+        <h2 class="panel-title">本機資料備份</h2>
+        <span class="panel-caption">離線保存在裝置內</span>
+      </div>
+      <p class="brand-meta">建議在打包 APK 或換裝置前匯出 JSON 備份檔。</p>
+      <div class="utility-row">
+        <button type="button" class="btn-chip" onclick="exportBackup()">匯出備份</button>
+        <button type="button" class="btn-chip" onclick="triggerImport()">匯入備份</button>
+        <input id="importFileInput" type="file" accept=".json" style="display: none;" onchange="importBackup(event)" />
+      </div>
+    </section>
+  </div>
+
+  <!-- 首次開啟教學視窗 -->
+  <div id="onboardingModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-card">
+      <div>
+        <h2 id="guideTitle" class="panel-title" style="font-size: 1.15rem;">歡迎使用彈性節奏生活助手</h2>
+        <p class="brand-meta">沒有連續打卡壓力，依你今天的狀態調整步調。</p>
+      </div>
+
+      <div class="guide-step">
+        <h3 class="guide-step-title">1. 切換狀態，自動切換「減負版」</h3>
+        <p class="guide-step-desc">新增任務時可填寫正常版與減負版；選「今天很累」時，清單會自動顯示較輕鬆的版本。</p>
+      </div>
+
+      <div class="guide-step">
+        <h3 class="guide-step-title">2. 挑最多 2 個焦點，不想做可「先放過」</h3>
+        <p class="guide-step-desc">把當天最重要的 1～2 件事設為焦點；狀態不對的任務按「先放過」，不會變成紅字壓力。</p>
+      </div>
+
+      <div class="guide-step">
+        <h3 class="guide-step-title">3. 隔日自動重設勾選，資料留在本機</h3>
+        <p class="guide-step-desc">換天時會自動清除今日勾選與暫停狀態，任務清單則會保留；可隨時匯出備份檔。</p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-primary" onclick="completeOnboarding()">開始使用</button>
+        <button type="button" class="btn-link-subtle" onclick="closeOnboardingOnly()">稍後再看（下次開啟仍會提示）</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "gentle_rhythm_app_v4_layout";
+
+    const gentleMessages = {
+      high: "⚡ 狀態不錯，挑 1～2 件想做的事推進就好，其餘留給自己。",
+      normal: "🌤 步調平穩就好，完成一點是一點，沒有做到也不扣分。",
+      low: "🪫 今天累了，任務已切換成較輕鬆的減負版，先顧好自己。"
+    };
+
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getFormattedDateLabel() {
+      const now = new Date();
+      const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+      return `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}（週${weekdays[now.getDay()]}）`;
+    }
+
+    const defaultState = {
+      lastDate: getTodayStr(),
+      energy: "normal",
+      onboardingCompleted: false,
+      tasks: []
+    };
+
+    let state = loadState();
+    checkDailyRollover();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return structuredClone(defaultState);
+        const parsed = JSON.parse(saved);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          onboardingCompleted: Boolean(parsed.onboardingCompleted),
+          tasks: Array.isArray(parsed.tasks) ? parsed.tasks : []
+        };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function checkDailyRollover() {
+      const today = getTodayStr();
+      if (state.lastDate !== today) {
+        state.lastDate = today;
+        state.tasks = state.tasks.map((t) => ({
+          ...t,
+          done: false,
+          skipped: false
+        }));
+        saveState();
+      }
+    }
+
+    function openOnboarding() {
+      document.getElementById("onboardingModal").classList.add("open");
+    }
+
+    function closeOnboardingOnly() {
+      document.getElementById("onboardingModal").classList.remove("open");
+    }
+
+    function completeOnboarding() {
+      state.onboardingCompleted = true;
+      saveState();
+      closeOnboardingOnly();
+    }
+
+    function resetTodayStatus() {
+      state.tasks = state.tasks.map((t) => ({
+        ...t,
+        done: false,
+        skipped: false
+      }));
+      saveState();
+      render();
+    }
+
+    function setEnergy(level) {
+      state.energy = level;
+      saveState();
+      render();
+    }
+
+    function toggleDone(id) {
+      const target = state.tasks.find((t) => t.id === id);
+      if (target) {
+        target.done = !target.done;
+        if (target.done) target.skipped = false;
+        saveState();
+        render();
+      }
+    }
+
+    function toggleSkip(id) {
+      const target = state.tasks.find((t) => t.id === id);
+      if (target) {
+        target.skipped = !target.skipped;
+        if (target.skipped) target.done = false;
+        saveState();
+        render();
+      }
+    }
+
+    function toggleFocus(id) {
+      const target = state.tasks.find((t) => t.id === id);
+      if (!target) return;
+
+      const currentFocusCount = state.tasks.filter((t) => t.focus).length;
+      if (!target.focus && currentFocusCount >= 2) {
+        alert("今天焦點最多設定 2 項，先取消其中一項再加入。");
+        return;
+      }
+      target.focus = !target.focus;
+      saveState();
+      render();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter((t) => t.id !== id);
+      saveState();
+      render();
+    }
+
+    function addTask() {
+      const normalEl = document.getElementById("normalInput");
+      const lightEl = document.getElementById("lightInput");
+      const normalText = normalEl.value.trim();
+      const lightText = lightEl.value.trim();
+
+      if (!normalText && !lightText) {
+        alert("請至少輸入一項任務內容。");
+        return;
+      }
+
+      state.tasks.push({
+        id: Date.now(),
+        normalText: normalText || lightText,
+        lightText: lightText || normalText,
+        done: false,
+        skipped: false,
+        focus: false
+      });
+
+      normalEl.value = "";
+      lightEl.value = "";
+      saveState();
+      render();
+    }
+
+    function getDisplayText(task) {
+      return state.energy === "low" ? task.lightText : task.normalText;
+    }
+
+    function exportBackup() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `rhythm-backup-${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImport() {
+      document.getElementById("importFileInput").click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(String(e.target?.result || "{}"));
+          if (!Array.isArray(imported.tasks)) {
+            alert("備份檔格式不正確。");
+            return;
+          }
+          state = {
+            ...structuredClone(defaultState),
+            ...imported,
+            onboardingCompleted: true,
+            lastDate: getTodayStr()
+          };
+          saveState();
+          render();
+          alert("已還原備份資料。");
+        } catch (err) {
+          alert("讀取備份檔失敗，請確認檔案是否完整。");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function render() {
+      document.getElementById("todayMeta").textContent =
+        `${getFormattedDateLabel()} · 資料本機保存`;
+
+      document.getElementById("gentleNote").textContent =
+        gentleMessages[state.energy] || gentleMessages.normal;
+
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.energy === state.energy);
+      });
+
+      const focusListEl = document.getElementById("focusList");
+      const focusedTasks = state.tasks.filter((t) => t.focus).slice(0, 2);
+
+      if (focusedTasks.length === 0) {
+        focusListEl.innerHTML = `<p class="empty-state">尚未設定焦點，可在下方任務按「設為焦點」。</p>`;
+      } else {
+        focusListEl.innerHTML = focusedTasks
+          .map((t) => {
+            let statusText = "進行中";
+            if (t.done) statusText = "已完成";
+            else if (t.skipped) statusText = "今天先放過";
+            return `
+              <div class="focus-card">
+                <span>${escapeHtml(getDisplayText(t))}</span>
+                <span class="focus-status">${statusText}</span>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      const activeTasks = state.tasks.filter((t) => !t.skipped);
+      const activeTaskListEl = document.getElementById("activeTaskList");
+      document.getElementById("taskCountCaption").textContent =
+        `共 ${state.tasks.length} 項`;
+
+      if (activeTasks.length === 0) {
+        activeTaskListEl.innerHTML = `<p class="empty-state">目前沒有進行中的任務，可在下方新增。</p>`;
+      } else {
+        activeTaskListEl.innerHTML = activeTasks
+          .map(
+            (t) => `
+            <div class="task-item ${t.done ? "is-done" : ""}">
+              <div class="task-main">
+                <input
+                  class="task-checkbox"
+                  type="checkbox"
+                  ${t.done ? "checked" : ""}
+                  onchange="toggleDone(${t.id})"
+                />
+                <div class="task-content">
+                  <div class="task-title ${t.done ? "done" : ""}">
+                    ${escapeHtml(getDisplayText(t))}
+                  </div>
+                  <span class="task-tag">${state.energy === "low" ? "減負版" : "正常版"}</span>
+                </div>
+              </div>
+              <div class="task-toolbar">
+                <button
+                  type="button"
+                  class="btn-chip ${t.focus ? "selected" : ""}"
+                  onclick="toggleFocus(${t.id})"
+                >
+                  ${t.focus ? "取消焦點" : "設為焦點"}
+                </button>
+                <button type="button" class="btn-chip" onclick="toggleSkip(${t.id})">先放過</button>
+                <button type="button" class="btn-chip" onclick="deleteTask(${t.id})">刪除</button>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      const skippedTasks = state.tasks.filter((t) => t.skipped);
+      const skippedSectionEl = document.getElementById("skippedSection");
+      const skippedTaskListEl = document.getElementById("skippedTaskList");
+
+      if (skippedTasks.length === 0) {
+        skippedSectionEl.style.display = "none";
+      } else {
+        skippedSectionEl.style.display = "block";
+        skippedTaskListEl.innerHTML = skippedTasks
+          .map(
+            (t) => `
+            <div class="paused-row">
+              <span>${escapeHtml(getDisplayText(t))}</span>
+              <button type="button" class="btn-chip" onclick="toggleSkip(${t.id})">放回來</button>
+            </div>
+          `
+          )
+          .join("");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    render();
+
+    if (!state.onboardingCompleted) {
+      openOnboarding();
+    }
+  </script>
+</body>
+</html>
